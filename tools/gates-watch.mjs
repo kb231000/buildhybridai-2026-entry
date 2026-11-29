@@ -27,7 +27,7 @@ const evaluate = async (expr) =>
 const t0 = Date.now();
 let avail = "";
 for (;;) {
-  avail = await evaluate("String(LanguageModel.availability())");
+  avail = await evaluate("LanguageModel.availability().then(String)");
   const mins = ((Date.now() - t0) / 60000).toFixed(1);
   console.log(`[${mins}min] ${avail}`);
   if (avail === "available") break;

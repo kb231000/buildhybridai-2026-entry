@@ -18,9 +18,18 @@ const send = (method, params = {}) => new Promise((res) => {
 const evaluate = async (expr) =>
   (await send("Runtime.evaluate", { expression: expr, returnByValue: true })).result?.result?.value;
 
+function normAvail(raw) {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof raw === "object") {
+    const v = raw.value ?? raw.state ?? raw.availability ?? JSON.stringify(raw);
+    return String(v);
+  }
+  return String(raw);
+}
+
 const t0 = Date.now();
 for (;;) {
-  const avail = await evaluate("LanguageModel.availability()");
+  const avail = normAvail(await evaluate("LanguageModel.availability()"));
   const mins = ((Date.now() - t0) / 60000).toFixed(1);
   console.log(`[${mins}min] availability=${avail}`);
   if (avail === "available") {

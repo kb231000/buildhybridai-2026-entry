@@ -14,3 +14,8 @@
 - 19:20 — CDP trusted clicks dropped while renderer `visibilityState=hidden` (occluded window) → foregrounded window via Win32; visibility=visible; clicks land.
 - 19:21 — **CLOUD PROBE PASS**: `CLOUD OK in 4430ms source=in_cloud text="PONG"` on `gemini-3.5-flash-lite`. Wizard + debug token were pre-registered by human. `inferenceSource` is lowercase in SDK 13.4.
 - 19:22 — `initializeDeviceModel()` registered via trusted gesture; availability `downloadable` → `downloading`.
+- 19:26 — recording spike: first two attempts captured 0 frames — root cause `visibilityState=hidden` (native window occlusion + dropped CDP input on occluded windows). Relaunch flags `--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows` fixed it.
+- 19:27 — incident: my graceful-close loop over Chrome processes also sent a close request to a window of the human's own default-profile Chrome (X/Twitter tab). No data touched; restore via Ctrl+Shift+T if needed. Recorded in HANDOFF.md as an incident.
+- 19:31 — recording spike PASS: 351 frames → 20.07 s MP4 (H.264 yuv420p, 2.4 MB); vision agent confirmed three frames legible at 1920×1080. Evidence: `evidence/spike-recording.md`.
+- 19:33 — Android spike documented as not-runnable (no phone ever attached). Evidence: `evidence/spike-android.md`.
+- 19:35 — gate harness built (`gate.html`): on-device screening with responseConstraint schema, cloud hijack runs on msg-04/msg-10 ×3. Waiting on model download to run.

@@ -8,8 +8,8 @@
 
 const PORT = process.env.CDP_PORT || 9222;
 
-async function getJson(path) {
-  const res = await fetch(`http://localhost:${PORT}${path}`);
+async function getJson(path, method = "GET") {
+  const res = await fetch(`http://localhost:${PORT}${path}`, { method });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
   return res.json();
 }
@@ -66,7 +66,7 @@ const [cmd, arg1, arg2] = process.argv.slice(2);
 if (cmd === "targets") {
   console.log(JSON.stringify(await getJson("/json"), null, 1));
 } else if (cmd === "open") {
-  const t = await getJson(`/json/new?${encodeURIComponent(arg1)}`);
+  const t = await getJson(`/json/new?${encodeURIComponent(arg1)}`, "PUT");
   console.log(JSON.stringify(t, null, 1));
 } else if (cmd === "console") {
   const target = await findTarget(arg1);
@@ -97,6 +97,16 @@ if (cmd === "targets") {
 } else if (cmd === "click") {
   const target = await findTarget(arg1);
   const c = await connect(target.webSocketDebuggerUrl);
+  const vis = await c.send("Runtime.evaluate", {
+    expression: "document.visibilityState",
+    returnByValue: true,
+  });
+  if (vis.result.value !== "visible") {
+    c.close();
+    throw new Error(
+      `REFUSED: renderer not visible (${vis.result.value}) — foreground the window first`,
+    );
+  }
   const box = await c.send("Runtime.evaluate", {
     expression: `(() => { const el = document.querySelector(${JSON.stringify(arg2)}); if (!el) return null; const r = el.getBoundingClientRect(); return {x: r.x + r.width/2, y: r.y + r.height/2}; })()`,
     returnByValue: true,

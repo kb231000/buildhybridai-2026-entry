@@ -16,7 +16,8 @@ const send = (method, params = {}) => new Promise((res) => {
   ws.send(JSON.stringify({ id, method, params }));
 });
 const evaluate = async (expr) =>
-  (await send("Runtime.evaluate", { expression: expr, returnByValue: true })).result?.result?.value;
+  (await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }))
+    .result?.result?.value;
 
 function normAvail(raw) {
   if (typeof raw === "string") return raw;

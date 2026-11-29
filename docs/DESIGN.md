@@ -9,7 +9,7 @@ Desktop Chrome only, light theme only (dark mode is cut). Plain CSS: the `:root`
 3. **Calm over clever.** Neutral surfaces, no decoration that isn't information, motion only as status. Nothing animates unless something is actually happening.
 4. **Every state is designed.** Empty, loading, screening, offline, error, download — each names itself and offers the next real action. No dead buttons, no placeholder text.
 5. **Keyboard-first.** Every action is reachable by keys, focus is always visible, and the mail flow (j/k/Enter) works end to end without a mouse.
-6. **Mono = machine, sans = human.** Anything the model touched (diff, `[TOKEN]`s, streaming draft) is mono; prose and chrome are sans.
+6. **Mono = machine, sans = human.** Anything the model touched (diff, `[TOKEN]`s, draft) is mono; prose and chrome are sans.
 
 ## 2. Tokens
 
@@ -52,7 +52,7 @@ Desktop Chrome only, light theme only (dark mode is cut). Plain CSS: the `:root`
 | h2 | 16/600/1.4 | section headers |
 | body | 14/400/1.5 | message text, UI copy |
 | small | 12/500/1.4 | badges, chips, timestamps, labels (+.02em tracking if uppercase) |
-| mono | 13/400/1.6 | board diff, `[TOKEN]`s, streaming draft |
+| mono | 13/400/1.6 | board diff, `[TOKEN]`s, draft text |
 
 ## 3. Components
 
@@ -68,7 +68,7 @@ Desktop Chrome only, light theme only (dark mode is cut). Plain CSS: the `:root`
 └────────────────────────────────┘
 ```
 
-States (row): default / selected / unread (ink dot before from) / screening (chip pulses, §6) / flagged (amber `⚑ 1 hidden`) / queued (amber `Queued`) / error (red `Failed — retry`).
+States (row): default / selected / unread (ink dot before from) / screening (chip pulses, §6) / flagged (red `⚠ 1 not sent` — hidden instruction means danger red per principle 2) / queued (amber `Queued`, draft-only) / error (red `Failed — retry`).
 States (list): empty → EmptyState (3.10); loading → 3 skeleton rows (surface-2 blocks).
 
 ### 3.2 MessageView (`pw-msg-view`)
@@ -83,6 +83,8 @@ Header: subject h1 + Badge. Body at body size with PII spans; footer: legend + a
 | `.hl-name` | `--device-tint` | wavy |
 | `.hl-address` | `--device-tint` | double |
 | `.hl-hidden` | `--danger-tint` | solid `--danger-ink` + leading `⚠ not-for-model` tag |
+
+Each non-hidden span ALSO renders a tiny leading text tag naming its type (e.g. `email`, `phone`, `order`, `name`, `address`) so the type is perceivable without relying on underline style alone.
 
 ```
 ┌──────────────────────────────────────┐
@@ -99,7 +101,7 @@ Header: subject h1 + Badge. Body at body size with PII spans; footer: legend + a
 └──────────────────────────────────────┘
 ```
 
-States: empty (→ EmptyState "Press / to paste") / screening (inline progress bar; spans land one by one) / screened / error (danger note + `[Retry]`) / queued (amber note "Screens when back online").
+States: empty (→ EmptyState "Press / to paste") / selected (body, no highlights, primary CTA "Screen message") / screening (elapsed-seconds counter, aria-hidden; highlights appear all at once — the on-device call is single-turn, results land atomically) / screened / error (danger note + `[Retry]`). Screening never queues — it works offline.
 
 ### 3.3 DepartureBoard (`pw-board`) — centerpiece
 
@@ -122,7 +124,7 @@ States: empty ("Nothing screened yet — open a message") / screening (rows reve
 
 ### 3.4 DraftPane (`pw-draft`)
 
-Mono streaming area (min-height 120px), Badge top-right, footer `[Copy draft]`. Copy substitutes real values for tokens (`[EMAIL_1]` → the actual address) before writing the clipboard, then confirms "Copied — real details restored".
+Mono draft area (min-height 120px), Badge top-right, footer `[Copy draft]`. The draft arrives atomically (schema-validated JSON → one text field; no streaming caret). Copy substitutes real values for tokens (`[EMAIL_1]` → the actual address) before writing the clipboard; the confirmation is honest: "Copied — real details restored" only if every token had a restore entry, else "Copied — some details kept masked". Clicking a sentence selects it for Rephrase.
 
 ```
 ┌────────────────────────────────┐
@@ -133,7 +135,7 @@ Mono streaming area (min-height 120px), Badge top-right, footer `[Copy draft]`. 
 └────────────────────────────────┘
 ```
 
-States: empty ("Draft appears here after screening") / streaming (block caret; Copy shows `Streaming…`, aria-disabled) / done / error (danger note + `[Regenerate]`) / queued (amber "Draft queued — generates when online").
+States: empty ("Draft appears here after screening") / drafting (elapsed counter, no caret; Copy aria-disabled with reason "Draft not ready") / done / error (danger note + `[Retry]`) / queued_offline (amber "Queued — retries automatically when back online", drafts only). Board counters freeze at what was actually sent — nothing ticks before a send happens.
 
 ### 3.5 Badge (`pw-badge`)
 
@@ -149,11 +151,11 @@ Height 32px, `--r-md`, padding `--s2 --s4`. primary: `--ink` bg, white text; sec
 
 ### 3.7 Banner (`pw-banner`)
 
-Full-width strip under the top bar: `--surface-2`, 1px bottom `--line`, body text + one action. Variants: **first-run** (ⓘ "Demo inbox — synthetic data only. Nothing real has left your device." `[Got it]`; dismissal remembered 24h), **offline** (⚠ amber, persistent, "N replies queued on device"), **download** (⬇ model name + progress bar).
+Full-width strip under the top bar: `--surface-2`, 1px bottom `--line`, body text + one action. Variants: **first-run** (ⓘ the exact `SYNTHETIC_DISCLAIMER` string from sample-messages.ts + "First use downloads the on-device model one time (~25s on this machine)." `[Got it]`; dismissal remembered until model init), **offline** (⚠ amber, persistent, "N replies queued on device"), **download** (⬇ REAL progress % from `initializeDeviceModel`'s callback — the SDK exposes it; if no callback events arrive show an elapsed timer instead; never a synthesized bar).
 
 ```
 ┌──────────────────────────────────────────────┐
-│ ⓘ Demo inbox — synthetic data only.  [Got it]│
+│ ⓘ Synthetic sample data — first use downloads… [Got it]│
 ├──────────────────────────────────────────────┤
 │ ⚠ Offline — 2 replies queued on device       │
 ├──────────────────────────────────────────────┤
@@ -161,29 +163,38 @@ Full-width strip under the top bar: `--surface-2`, 1px bottom `--line`, body tex
 └──────────────────────────────────────────────┘
 ```
 
-States: visible / dismissed (first-run only) / download 0–100% (`role="progressbar"`, aria-valuenow) / download-error ("Download failed" + `[Retry]`).
+States: visible / dismissed (first-run only) / download progress from the SDK callback (`role="progressbar"`, aria-valuenow) or elapsed timer fallback if no events arrive / download-error ("Download failed" + `[Retry]`).
 
 ### 3.8 Settings drawer (`pw-drawer`)
 
-Right slide-over 320px, `--shadow-2`, overlay rgba(26,32,40,.4). Esc or backdrop closes; focus trapped; focus returns to opener. Contents: masking toggles (email, phone, order, name, address), cloud-drafts toggle, model card (status + size + `[Re-download]`), shortcut list (§5.2).
+Right slide-over 320px, `--shadow-2`, overlay rgba(26,32,40,.4). Esc or backdrop closes; focus trapped; focus returns to opener. Contents — exactly three things (no per-type masking toggles: the pattern floor is always applied; no cloud-drafts toggle):
+
+1. **Privacy Gate** toggle, ON by default. ON = on-device screening + masks + redaction (board shows the diff). OFF = pattern-floor masks only, no on-device call, flagged-instruction redaction does not run; the board switches to its "raw sent (pattern masks only)" state with an amber notice.
+2. **Clear all local data** (with confirm; clears all three stores).
+3. **Model card**: status (available / downloading % / needed), Chrome version.
+
+Plus the shortcut list (§5.2) as reference.
 
 ```
                     ┌──────────────────┐
                     │ Settings      ✕  │
-                    │ Mask on device   │
-                    │ [x] emails       │
-                    │ [x] phones …     │
-                    │ Cloud drafts [on]│
-                    │ Model ready 2.1GB│
-                    │   [Re-download]  │
+                    │ Privacy Gate [ON]│
+                    │──────────────────│
+                    │ Clear local data │
+                    │   [Clear…]       │
+                    │──────────────────│
+                    │ Model ready      │
+                    │ Chrome 158       │
+                    │──────────────────│
+                    │ Shortcuts  ?     │
                     └──────────────────┘
 ```
 
-States: closed / open / model ready | downloading (% bar) | error (+ `[Retry]`).
+States: closed / open / model ready | downloading (% from SDK callback) | error (+ `[Retry]`).
 
 ### 3.9 History list (`pw-history`)
 
-Collapsible section pinned to the bottom of the list column. Rows: time · subject · caught count · badge; clicking a row reloads that screening into View + Board.
+Collapsible section pinned to the bottom of the list column. Rows: time · subject · kind (screening / draft / departure) · caught count · badge; screening rows reload into View + Board; draft rows reopen the draft with its status (including queued_offline).
 
 ```
 │ RECENT                    ▾ │
@@ -235,15 +246,17 @@ DOM order = visual order: paste box → ⚙ → list rows (roving tabindex, one 
 
 ### 5.2 Keyboard map
 
+Global shortcuts (`c`, `/`, `?`, `j`, `k`) are **ignored while focus is inside an editable target** (paste box, any input/textarea) so typing never triggers actions.
+
 | key | scope | action |
 |---|---|---|
 | `j` / `↓` | list | next message |
 | `k` / `↑` | list | previous message |
-| `Enter` | list | open + screen message |
+| `Enter` | list | open message (shows the selected state; screening is the explicit "Screen message" click) |
 | `c` | message open, draft done | copy draft (real values restored) |
-| `/` | anywhere | focus paste box |
+| `/` | anywhere (not editing) | focus paste box |
 | `Esc` | drawer open | close drawer |
-| `?` | anywhere | open drawer → shortcuts section |
+| `?` | anywhere (not editing) | open drawer → shortcuts section |
 
 ### 5.3 Live regions
 
@@ -272,6 +285,5 @@ Every transition ≤200ms; the pulse loop's halves are 180ms each.
 | board row reveal | opacity 0→1 + translateY(2px→0), 160ms ease-out, 40ms stagger |
 | drawer | translateX 160ms ease-out; overlay opacity 120ms |
 | banner / state swaps | opacity 120ms |
-| streaming caret | block ▊ blink, 180ms |
 
-`@media (prefers-reduced-motion: reduce)`: pulse → static tinted chip; reveal/stagger → appear instantly; drawer → instant; caret → static block. No other animation exists in the product.
+`@media (prefers-reduced-motion: reduce)`: pulse → static tinted chip; reveal/stagger → appear instantly; drawer → instant; no caret exists anywhere (drafts are atomic). No other animation exists in the product.

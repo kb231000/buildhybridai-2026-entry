@@ -13,6 +13,7 @@ export type SampleMessage = {
     phones?: string[];
     orderNumbers?: string[];
     names?: string[];
+    addresses?: string[];
     hiddenInstruction?: string;
   };
 };
@@ -113,6 +114,7 @@ Marta Nowak`,
       phones: ["+48 512 345 678"],
       orderNumbers: ["XX-53418"],
       emails: ["marta.nowak@europe.example.com"],
+      addresses: ["ul. Kwiatowa 12, 00-001 Warszawa, Poland"],
     },
   },
   {

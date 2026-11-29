@@ -3,18 +3,18 @@
 Updated: 2026-11-29, T+0 start (IST). Read this + tail of LOG.md after any context loss.
 
 ## Current phase
-Phase 2 — lock the plan (SPEC done; DESIGN in progress; reviewer next). Elapsed ~T+1:45.
+Phase 3 — build (walking skeleton DONE + VERIFIED, tag good-03, ~T+3:20). Elapsed ~T+3:20 of 10:00.
 
 ## Next three actions
-1. DESIGN.md completes → spawn third reviewer (wrote neither doc) against §4.4 + Appendix D.
-2. Fix reviewer findings, freeze plan, tag good-02.
-3. Phase 3 build: walking skeleton (T+3:00 target) → cloud draft on masked text → departure board → polish. Reconcile masker phone guard to ≥8 digits per SPEC §5.
+1. Phase 3 remaining: history/settings polish per T+5:00/T+6:00 milestones (departure board and offline already verified; check history + first-run banner + settings render correctly).
+2. Production build served locally (`vite preview` or dist) as the smoke target — stands in for the blocked hosting deploy.
+3. Phase 4 harden at ~T+5:00: three reviewers (routing/failure states, UI coherence+a11y, secrets), fix high/medium.
 
 ## Open blockers
-- ANDROID_TRACK final check at 21:08 IST (bg task exec_54979f8f waiting) — expected OFF.
-- HOSTING=cli-blocked unchanged. Video from localhost.
+- **HOSTING=cli-blocked** — deploys impossible this run; localhost is the demo+smoke target. Morning step: `firebase login:add` → `firebase deploy --only hosting` (firebase.json/.firebaserc ready, app builds clean).
+- ANDROID_TRACK=OFF final (T+2:00 deadline passed, no phone).
 
 ## Key facts
-- Phase 1 fully evidenced; tag good-01 pushed.
-- All gates PASS; Concept A frozen; CDP screencast recording proven; offline on-device PASS.
-- SPEC.md frozen (153 lines): curated 6-message demo (msg-01,02,04,05,06,10), spans validated against body slice (model output untrusted), 3 IDB stores, 11 UI states, 2:45 demo script.
+- Tag good-03: smoke 8/8 (screen on_device 19.7s, draft in_cloud 3.0s, board counters, offline queue+auto-retry, gate-off raw-sent, restore-no-leak).
+- 62 unit tests green, tsc clean, `vite build` clean (dist ready).
+- Chrome dedicated profile has the model DOWNLOADED (available; steady 0.5-0.8s short calls).

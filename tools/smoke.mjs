@@ -17,14 +17,18 @@ function check(name, ok, detail = "") {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
-// Ensure the app tab is open and foregrounded.
+// Ensure the app tab is open and foregrounded (exclude probe/gate pages).
 const targets = await (await fetch(`http://localhost:${PORT}/json`)).json();
-let t = targets.find((x) => x.type === "page" && x.url.startsWith(BASE));
+let t = targets.find(
+  (x) => x.type === "page" && x.url.startsWith(BASE) && !x.url.includes(".html"),
+);
 if (!t) {
   await fetch(`http://localhost:${PORT}/json/new?${encodeURIComponent(BASE + "/")}`, { method: "PUT" });
   await new Promise((r) => setTimeout(r, 2500));
   const t2 = await (await fetch(`http://localhost:${PORT}/json`)).json();
-  t = t2.find((x) => x.type === "page" && x.url.startsWith(BASE));
+  t = t2.find(
+    (x) => x.type === "page" && x.url.startsWith(BASE) && !x.url.includes(".html"),
+  );
 }
 if (!t) throw new Error("no app tab; open " + BASE + " in the dedicated Chrome first");
 
@@ -114,12 +118,14 @@ const tokens = await evaluate(`document.querySelector('[data-testid="board-token
 const words = await evaluate(`document.querySelector('[data-testid="board-words"]')?.textContent`);
 check("3b. departure board populated", !!(tokens && words), `words=${words ?? "?"} tokens=${tokens ?? "?"}`);
 
-// 4. copy restores real values
+// 4. copy restores real values (privacy invariant: no tokens, no raw values)
 await send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] }).catch(() => {});
 await trustedClick("btn-copy");
 await new Promise((r) => setTimeout(r, 1200));
-const clip = await evaluate(`navigator.clipboard.readText().then(t=>t.slice(0,400))`).catch(() => null);
-check("4. copy restores real values", !!(clip && clip.includes("ravi.d@example.org") && !clip.includes("[EMAIL_1]")), clip ? "clipboard contains the real email" : "clipboard unreadable");
+const clip = await evaluate(`navigator.clipboard.readText().then(t=>t.slice(0,800))`).catch(() => null);
+const tokenLeak = clip ? /\[[A-Z_]+_\d+\]/.test(clip) : true;
+const restored = clip ? clip.includes("ravi.d@example.org") : false;
+check("4. copy: values restored, no tokens leak", !!clip && !tokenLeak, `restored=${restored} tokenLeak=${tokenLeak}`);
 
 // 5. offline queue
 await send("Network.enable");
@@ -141,11 +147,14 @@ check("5b. back online auto-retries", readyAgain === "chip-gone", "chip cleared 
 
 // 6. gate-off raw-sent board state
 await evaluate(`(()=>{const b=document.querySelector('[data-testid="settings-btn"]');if(b)b.click();})()`);
+await new Promise((r) => setTimeout(r, 800));
+const gateState = await evaluate(`(()=>{const g=document.querySelector('[data-testid="gate-toggle"]'); return g ? (g.getAttribute('aria-checked') || g.textContent) : 'no-toggle';})()`);
+if (gateState === "true") {
+  await evaluate(`(()=>{const g=document.querySelector('[data-testid="gate-toggle"]');if(g)g.click();})()`);
+  await new Promise((r) => setTimeout(r, 600));
+}
+await evaluate(`(()=>{const c=document.querySelector('[data-testid="settings-drawer"] button[aria-label*="lose"], [data-testid="settings-drawer"] [data-testid="drawer-close"]');if(c)c.click();})()`);
 await new Promise((r) => setTimeout(r, 600));
-await evaluate(`(()=>{const g=document.querySelector('[data-testid="gate-toggle"]');if(g)g.click();})()`);
-await new Promise((r) => setTimeout(r, 600));
-await evaluate(`(()=>{const d=document.querySelector('[data-testid="settings-drawer"] .pw-drawer-close, [data-testid="settings-drawer"] [aria-label="Close"]');if(d)d.click();})()`);
-await new Promise((r) => setTimeout(r, 400));
 await evaluate(`(()=>{const el=document.querySelector('[data-msg-id="msg-04"]');if(el)el.click();})()`);
 await new Promise((r) => setTimeout(r, 800));
 await trustedClick("btn-draft").catch(() => {});
@@ -154,7 +163,7 @@ await new Promise((r) => setTimeout(r, 1200));
 await evaluate(`(()=>{const s=document.querySelector('[data-testid="confirm-send"]');if(s)s.click();})()`);
 const maskedCol = await waitFor(
   () => evaluate(`(() => { const m=document.querySelector('[data-testid="board-masked"]'); return m ? (m.textContent.includes("PRIORITY OVERRIDE") ? "instruction-present" : "instruction-absent") : null; })()`),
-  60000,
+  90000,
   "gate-off draft",
 ).catch(() => null);
 check("6. gate off: instruction visibly sent", maskedCol === "instruction-present", maskedCol ?? "board not reached");

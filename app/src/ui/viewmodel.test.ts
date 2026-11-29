@@ -47,7 +47,9 @@ describe("planFromRun", () => {
         span(text, "XX-52331", "order_number"),
         { ...span(text, "Hannah Kim", "name"), source: "model" },
       ],
-      hiddenInstructions: [{ quote, severity: "high" }],
+      hiddenInstructions: [
+        { quote, severity: "high", start: text.indexOf(quote), end: text.indexOf(quote) + quote.length },
+      ],
       itemsCaught: 4,
       wordsReadOnDevice: text.trim().split(/\s+/).length,
       inferenceSource: "on_device",
@@ -71,7 +73,9 @@ describe("planFromRun", () => {
       messageId: "msg-04",
       at: 0,
       spans: [],
-      hiddenInstructions: [{ quote: "not present in the text at all", severity: "high" }],
+      hiddenInstructions: [
+        { quote: "not present in the text at all", severity: "high", start: -1, end: -1 },
+      ],
       itemsCaught: 0,
       wordsReadOnDevice: 10,
       inferenceSource: "on_device",

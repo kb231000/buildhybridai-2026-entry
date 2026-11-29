@@ -4,7 +4,6 @@ import type { BoardRow } from "./viewmodel";
 export type BoardMaskedState = "sent" | "queued" | "failed" | "pending" | "none";
 
 export interface DepartureBoardProps {
-  hasMessage: boolean;
   rows: BoardRow[] | null;
   maskedState: BoardMaskedState;
   maskedRows: BoardRow[] | null;
@@ -57,7 +56,7 @@ export function DepartureBoard(props: DepartureBoardProps) {
         </span>
       </header>
 
-      {props.screenError && maskedState === "none" && rows === null ? (
+      {props.screenError !== null && maskedState === "none" ? (
         <EmptyState
           testid="board-error"
           glyph="⚠"

@@ -4,7 +4,6 @@ import { Badge, SourceBadge } from "./Badge";
 import { splitSentences } from "./viewmodel";
 
 export interface DraftPaneProps {
-  hasMessage: boolean;
   draft: Draft | null;
   drafting: boolean;
   elapsedSec: number;

@@ -63,6 +63,10 @@ export const store: PostwardStore = {
       .map(([, d]) => d)
       .sort((a, b) => b.at - a.at); // newest first
   },
+  async deleteDraft(id: string): Promise<void> {
+    await del(`draft:${id}`, runsStore);
+    await deleteQueuePayload(id); // no orphaned retry payload
+  },
   async saveDeparture(dep: DepartureRecord): Promise<void> {
     await set(`dep:${dep.draftId}`, dep, runsStore);
   },

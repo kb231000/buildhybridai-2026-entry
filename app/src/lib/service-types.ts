@@ -137,6 +137,7 @@ export interface PostwardStore {
   getRunsForMessage(messageId: string): Promise<ScreeningRun[]>;
   saveDraft(d: Draft): Promise<void>;
   updateDraft(d: Draft): Promise<void>;
+  deleteDraft(id: string): Promise<void>;
   listDrafts(): Promise<Draft[]>;
   saveDeparture(dep: DepartureRecord): Promise<void>;
   getDepartureForDraft(draftId: string): Promise<DepartureRecord | undefined>;

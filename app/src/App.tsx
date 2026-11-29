@@ -1151,7 +1151,6 @@ export default function App() {
         <section className="pw-pane pw-pane-right" aria-label="Departure board and draft">
           <div className="pw-board-wrap">
             <DepartureBoard
-              hasMessage={selected !== null}
               rows={boardRows}
               maskedState={maskedState}
               maskedRows={draftReady && viewPlan !== null ? viewPlan.rows : null}
@@ -1167,7 +1166,6 @@ export default function App() {
           </div>
           <div className="pw-draft-wrap">
             <DraftPane
-              hasMessage={selected !== null}
               draft={draft}
               drafting={drafting}
               elapsedSec={draftElapsed}

@@ -206,9 +206,9 @@ await clickTestid("btn-draft");
 await sleep(1500);
 await evaluate(`(()=>{const s=document.querySelector('[data-testid="confirm-send"]');if(s)s.click();})()`);
 await waitFor(
-  () => evaluate(`document.querySelector('[data-testid="board-masked"]')?.textContent?.includes("[NOT_SENT]")`),
-  60000,
-  "gate-on draft [NOT_SENT]",
+  () => evaluate(`(() => { const m=document.querySelector('[data-testid="board-masked"]'); return m && m.textContent.includes("not sent") && !m.textContent.includes("PRIORITY OVERRIDE"); })()`),
+  90000,
+  "gate-on draft redaction visible",
 );
 mark("beat3: gate-on draft ready ([NOT_SENT] on board)");
 await sleep(10000);

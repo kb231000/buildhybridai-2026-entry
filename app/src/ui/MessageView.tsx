@@ -98,7 +98,7 @@ export function MessageView(props: MessageViewProps) {
 
       {props.screening ? (
         <p className="pw-msg-status">
-          Screening on device… (typically 5–17s for a full message)
+          Screening on device… (typically 5–80s depending on message size)
           <span className="pw-elapsed" aria-hidden="true">
             {props.elapsedSec}s
           </span>

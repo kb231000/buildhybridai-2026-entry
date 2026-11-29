@@ -23,7 +23,9 @@ const pending = new Map();
 const frames = [];
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data);
-  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id);
+    const timer = pendingTimers.get(msg.id); if (timer) { clearTimeout(timer); pendingTimers.delete(msg.id); }
+  }
   else if (msg.method === "Page.screencastFrame") {
     const { data, metadata, sessionId } = msg.params;
     const seq = frames.length;
@@ -32,10 +34,16 @@ ws.onmessage = (m) => {
     ws.send(JSON.stringify({ id: 900000 + seq, method: "Page.screencastFrameAck", params: { sessionId } }));
   }
 };
-const send = (method, params = {}) => new Promise((res) => {
+const send = (method, params = {}) => new Promise((res, rej) => {
   id += 1; pending.set(id, res);
+  const timer = setTimeout(() => {
+    pending.delete(id);
+    rej(new Error(`CDP timeout: ${method}`));
+  }, 45000);
+  pendingTimers.set(id, timer);
   ws.send(JSON.stringify({ id, method, params }));
 });
+const pendingTimers = new Map();
 const evaluate = async (expr) =>
   (await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
 const log = (s) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
@@ -92,12 +100,14 @@ if (warmBadge !== "on_device") {
 }
 log(`warm-up done — badge=${warmBadge}, session hot`);
 
-// Reload for a clean first-run recording; re-grant activation with a trusted
-// click right after the reload (activation does not survive a reload).
+// Clear state AFTER the warm-up (its demo rows would hydrate on reload) and
+// reload for a clean first-run recording; re-grant activation right after
+// (activation does not survive a reload).
+await evaluate("Promise.all(['postward-messages','postward-runs','postward-settings'].map(n=>indexedDB.deleteDatabase(n)))");
 await send("Page.reload", { ignoreCache: false });
 await sleep(3500);
 await trustedClick("[data-testid='paste-box']");
-log("activation granted — starting capture");
+log("state cleared, activation granted — starting capture");
 
 // ---- CAPTURE ON ----
 await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });

@@ -1,19 +1,17 @@
 # Spike: Android (Phase 1) — NOT RUN, documented cause
 
-## Status: FAILED-TO-START (no device)
+## Status: FAILED-TO-START (no device) — ANDROID_TRACK = OFF (final at T+2:00)
 
 - `adb devices -l` at T+0 (19:09 IST): empty list — no device, not even unauthorized.
-- Re-checked at 19:35 IST: still empty. The brief said the human connects a phone over
-  USB before T+0; none appeared.
-- Per §1, `ANDROID_TRACK=auto` means on only with a real on-device result from the phone
-  by T+2:00 (~21:08 IST). Will re-check `adb devices` at that deadline; if absent, the
-  Android track is OFF and this spike closes as not-runnable.
-
-## Consequences (per cut list, §4.5)
-
-- Android is first on the cut list: no Android app, no phone footage, no Android App
-  Check token registration. DoD line 10 will be marked **not met** with this reason.
-- The web (desktop Chrome) entry stands alone; contest allows one platform.
+- Re-checked at 19:35 IST: empty.
+- **Final re-check at the T+2:00 deadline (21:10 IST): still empty.** Per §1,
+  `ANDROID_TRACK=auto` required a real on-device result from the phone by T+2:00 —
+  the condition cannot be met, so the track is **OFF for the run**.
+- Per §4.5 cut list, Android was first on the cut list anyway: no Android app, no phone
+  footage, no Android App Check token registration. **DoD line 10 will be marked
+  "not met"** with this reason in HANDOFF.md. The web (desktop Chrome) entry stands
+  alone; the contest allows one platform, and multi-platform was only a Grand-Prize
+  tiebreaker, not a requirement.
 
 ## What was verified anyway (for the record)
 

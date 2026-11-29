@@ -1,0 +1,1225 @@
+/* Postward component styles — DESIGN.md §3–§6. Prefix .pw- (highlight classes
+   .hl-* are unprefixed per DESIGN §3.2). Light theme, desktop Chrome only. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 var(--fs-body) / 1.5 var(--font-sans);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pw-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- app shell / layout (DESIGN §4) ---------- */
+
+.pw-app {
+  display: grid;
+  grid-template-columns: 280px minmax(480px, 560px) minmax(0, 1fr);
+  grid-template-rows: 48px auto minmax(0, 1fr);
+  height: 100vh;
+}
+
+.pw-topbar {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: 0 var(--s4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pw-wordmark {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.pw-paste {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+}
+
+.pw-paste-input {
+  width: 300px;
+  height: 30px;
+  padding: var(--s1) var(--s2);
+  font: 400 var(--fs-body) / 1.4 var(--font-sans);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  resize: none;
+}
+
+.pw-banners {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.pw-panes {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 280px minmax(480px, 560px) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pw-pane {
+  min-height: 0;
+}
+
+.pw-pane-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+
+.pw-pane-view {
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.pw-pane-right {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.pw-board-wrap {
+  flex: 3;
+  min-height: 0;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.pw-draft-wrap {
+  flex: 2;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ---------- buttons (DESIGN §3.6) ---------- */
+
+.pw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: 32px;
+  padding: var(--s2) var(--s4);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.pw-btn-primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.pw-btn-primary:hover {
+  background: #2a3442;
+}
+
+.pw-btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.pw-btn-secondary:hover {
+  background: var(--surface-2);
+}
+
+.pw-btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.pw-btn-ghost:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pw-btn-danger {
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+}
+
+.pw-btn-danger:hover {
+  background: var(--danger-tint);
+}
+
+.pw-btn-danger-solid {
+  background: var(--danger-ink);
+  color: var(--surface);
+}
+
+.pw-btn-danger-solid:hover {
+  background: #931d13;
+}
+
+.pw-btn:active {
+  filter: brightness(0.95);
+}
+
+.pw-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pw-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pw-iconbtn:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pw-action-note {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+/* ---------- chips ---------- */
+
+.pw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  padding: 1px var(--s2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pw-chip-neutral {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.pw-chip-ok {
+  background: var(--device-tint);
+  color: var(--device-ink);
+}
+
+.pw-chip-warn {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.pw-chip-danger {
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+}
+
+.pw-chip-triage {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+
+.pw-chip-pulse {
+  animation: pw-pulse 360ms ease-in-out infinite alternate;
+}
+
+.pw-elapsed {
+  font: 400 var(--fs-mono) / 1.6 var(--font-mono);
+  color: var(--ink-2);
+}
+
+/* ---------- badges (DESIGN §3.5) ---------- */
+
+.pw-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  max-width: 100%;
+  padding: 2px var(--s2);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pw-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: currentColor;
+  flex: none;
+}
+
+.pw-badge-device {
+  background: var(--device-tint);
+  color: var(--device-ink);
+  border: 1px solid var(--device-border);
+}
+
+.pw-badge-cloud {
+  background: var(--cloud-tint);
+  color: var(--cloud-ink);
+  border: 1px solid var(--cloud-border);
+}
+
+.pw-badge-limited {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+}
+
+.pw-badge-queued {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+}
+
+.pw-badge-error {
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  border: 1px solid var(--danger-border);
+}
+
+.pw-badge-synthetic {
+  background: var(--surface);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  font-weight: 500;
+}
+
+/* ---------- banners (DESIGN §3.7) ---------- */
+
+.pw-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) var(--s4);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  animation: pw-fade 120ms ease-out;
+}
+
+.pw-banner-icon {
+  flex: none;
+  font-size: var(--fs-h2);
+}
+
+.pw-banner-text {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+}
+
+.pw-banner-actions {
+  display: flex;
+  gap: var(--s2);
+  flex: none;
+}
+
+.pw-banner-offline {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.pw-banner-unsupported {
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+}
+
+.pw-progress {
+  display: inline-block;
+  width: 180px;
+  height: 8px;
+  background: var(--line);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.pw-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--cloud-ink);
+}
+
+/* ---------- message list (DESIGN §3.1) ---------- */
+
+.pw-msg-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s2) 0;
+}
+
+.pw-msg-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 3px 0 0 0 transparent;
+  transition: background-color 120ms ease-out;
+}
+
+.pw-msg-item:hover {
+  background: var(--surface-2);
+}
+
+.pw-msg-item-selected {
+  background: var(--surface-2);
+  box-shadow: inset 3px 0 0 0 var(--ink);
+}
+
+.pw-msg-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.pw-msg-from {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pw-msg-subject {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pw-msg-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.pw-msg-time {
+  margin-left: auto;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-skeleton-wrap {
+  padding: var(--s4);
+}
+
+.pw-skeleton {
+  height: 56px;
+  margin-bottom: var(--s2);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+}
+
+.pw-skeleton-label {
+  color: var(--ink-2);
+}
+
+/* ---------- message view (DESIGN §3.2) ---------- */
+
+.pw-msg-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+
+.pw-msg-head-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.pw-msg-subject-h {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-right: auto;
+}
+
+.pw-msg-fromline {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.pw-msg-status {
+  color: var(--ink-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.pw-msg-result {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.pw-msg-error {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+.pw-msg-errline {
+  color: var(--danger-ink);
+  background: var(--danger-tint);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--r-md);
+  padding: var(--s1) var(--s3);
+}
+
+.pw-msg-body {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pw-hl {
+  background: var(--device-tint);
+  color: var(--ink);
+  padding: 0 2px;
+  margin: 0 1px;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.hl-email {
+  text-decoration: underline;
+  text-decoration-color: var(--device-ink);
+}
+
+.hl-phone {
+  text-decoration: underline dashed var(--device-ink);
+}
+
+.hl-order {
+  text-decoration: underline dotted var(--device-ink);
+}
+
+.hl-name {
+  text-decoration: underline wavy var(--device-ink);
+}
+
+.hl-address {
+  text-decoration: underline double var(--device-ink);
+}
+
+.hl-hidden {
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--danger-ink);
+}
+
+.pw-hl-tag {
+  display: inline-block;
+  margin-right: var(--s1);
+  padding: 0 var(--s1);
+  border-radius: 3px;
+  background: rgba(20, 102, 47, 0.12);
+  color: var(--device-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.pw-hl-tag-danger {
+  background: rgba(180, 35, 24, 0.12);
+  color: var(--danger-ink);
+}
+
+.pw-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pw-legend-item .pw-hl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 1px var(--s1);
+}
+
+.pw-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- departure board (DESIGN §3.3) ---------- */
+
+.pw-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+
+.pw-board-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+.pw-board-title {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.pw-board-statechip {
+  padding: 1px var(--s2);
+  border-radius: var(--r-pill);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.pw-board-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+}
+
+.pw-board-counters {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pw-board-colshead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s1);
+}
+
+.pw-board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.pw-board-col {
+  display: contents;
+}
+
+.pw-board-cell {
+  font: 400 var(--fs-mono) / 1.6 var(--font-mono);
+  padding: var(--s1) var(--s2);
+  border-bottom: 1px solid var(--surface-2);
+  overflow-wrap: anywhere;
+  animation: pw-reveal 160ms ease-out backwards;
+}
+
+.pw-board-col:last-child > .pw-board-cell {
+  border-left: 1px solid var(--line);
+}
+
+.pw-board-col > .pw-board-cell:nth-child(1) { animation-delay: 0ms; }
+.pw-board-col > .pw-board-cell:nth-child(2) { animation-delay: 40ms; }
+.pw-board-col > .pw-board-cell:nth-child(3) { animation-delay: 80ms; }
+.pw-board-col > .pw-board-cell:nth-child(4) { animation-delay: 120ms; }
+.pw-board-col > .pw-board-cell:nth-child(5) { animation-delay: 160ms; }
+.pw-board-col > .pw-board-cell:nth-child(6) { animation-delay: 200ms; }
+.pw-board-col > .pw-board-cell:nth-child(7) { animation-delay: 240ms; }
+.pw-board-col > .pw-board-cell:nth-child(n + 8) { animation-delay: 280ms; }
+
+.pw-cell-kept {
+  color: var(--ink-2);
+}
+
+.pw-cell-replaced {
+  color: var(--ink);
+}
+
+.pw-cell-hidden {
+  color: var(--danger-ink);
+}
+
+.pw-cell-token {
+  color: var(--device-ink);
+  background: var(--device-tint);
+  border-radius: 3px;
+}
+
+.pw-cell-notsent {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.pw-board-masked-note {
+  display: flex;
+  align-items: center;
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.pw-note-queued {
+  color: var(--warn-ink);
+  background: var(--warn-tint);
+  border-radius: var(--r-md);
+  font-style: normal;
+}
+
+.pw-note-failed {
+  color: var(--danger-ink);
+  background: var(--danger-tint);
+  border-radius: var(--r-md);
+  font-style: normal;
+}
+
+.pw-board-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--r-md);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  font-size: var(--fs-small);
+}
+
+/* ---------- draft pane (DESIGN §3.4) ---------- */
+
+.pw-draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+
+.pw-draft-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.pw-draft-label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  margin-right: auto;
+}
+
+.pw-draft-body {
+  min-height: 120px;
+  font: 400 var(--fs-mono) / 1.6 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pw-draft-statusline {
+  color: var(--ink-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  min-height: 120px;
+}
+
+.pw-sentence {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.pw-sentence:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--cloud-border);
+}
+
+.pw-sentence-selected {
+  background: var(--cloud-tint);
+  box-shadow: 0 0 0 2px var(--cloud-border);
+}
+
+.pw-draft-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+.pw-draft-queued {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.pw-queuedchip {
+  display: inline-block;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-pill);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  border: 1px solid var(--warn-border);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.pw-draft-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.pw-copynote {
+  min-height: 1.4em;
+  font-size: var(--fs-small);
+  color: var(--device-ink);
+}
+
+/* ---------- drawer (DESIGN §3.8) ---------- */
+
+.pw-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 32, 40, 0.4);
+  z-index: 40;
+  animation: pw-fade 120ms ease-out;
+}
+
+.pw-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  padding: var(--s4);
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  z-index: 41;
+  animation: pw-slidein 160ms ease-out;
+}
+
+.pw-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s4);
+}
+
+.pw-drawer-title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.pw-drawer-section {
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.pw-drawer-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.pw-drawer-sub {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.pw-drawer-desc {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pw-switch {
+  flex: none;
+  min-width: 52px;
+  height: 28px;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pw-switch-on {
+  background: var(--device-tint);
+  border-color: var(--device-border);
+  color: var(--device-ink);
+}
+
+.pw-modelcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-size: var(--fs-small);
+}
+
+.pw-modelcard-meta {
+  color: var(--ink-2);
+}
+
+.pw-shortcuts {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pw-kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 0 var(--s1);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--fs-small) / 1.6 var(--font-mono);
+  text-align: center;
+}
+
+/* ---------- dialog ---------- */
+
+.pw-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 32, 40, 0.4);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pw-fade 120ms ease-out;
+}
+
+.pw-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.pw-dialog-title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.pw-dialog-body {
+  color: var(--ink-2);
+}
+
+.pw-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+/* ---------- history (DESIGN §3.9) ---------- */
+
+.pw-history {
+  border-top: 1px solid var(--line);
+  max-height: 40%;
+  overflow-y: auto;
+}
+
+.pw-history-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: var(--s2) var(--s3);
+  border: 0;
+  background: var(--surface-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-history-caret {
+  color: var(--ink-2);
+}
+
+.pw-history-empty {
+  padding: var(--s3);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+
+.pw-history-rows {
+  list-style: none;
+  margin: 0;
+  padding: var(--s1) 0;
+}
+
+.pw-history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--s1) var(--s3);
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.pw-history-row:hover {
+  background: var(--surface-2);
+}
+
+.pw-history-time {
+  flex: none;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-history-subject {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.pw-history-kind {
+  flex: none;
+  color: var(--ink-2);
+}
+
+.pw-history-detail {
+  flex: none;
+  color: var(--ink-2);
+}
+
+/* ---------- empty states (DESIGN §3.10) ---------- */
+
+.pw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  margin: auto;
+  padding: var(--s6);
+  text-align: center;
+  max-width: 420px;
+}
+
+.pw-empty-glyph {
+  font-size: var(--fs-display);
+  color: var(--ink-2);
+}
+
+.pw-empty-title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.pw-empty-body {
+  color: var(--ink-2);
+}
+
+.pw-empty-actions {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: var(--s2);
+}
+
+.pw-empty-danger .pw-empty-title {
+  color: var(--danger-ink);
+}
+
+/* ---------- motion (DESIGN §6) — every transition ≤200ms ---------- */
+
+@keyframes pw-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+
+@keyframes pw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pw-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pw-slidein {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-chip-pulse {
+    animation: none;
+  }
+
+  .pw-board-col > .pw-board-cell {
+    animation: none;
+  }
+
+  .pw-banner,
+  .pw-overlay,
+  .pw-drawer,
+  .pw-dialog-overlay,
+  .pw-dialog {
+    animation: none !important;
+  }
+
+  .pw-btn,
+  .pw-msg-item {
+    transition: none;
+  }
+}

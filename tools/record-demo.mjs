@@ -1,6 +1,7 @@
 // Record the full Postward demo (six beats) as one CDP screencast capture.
-// Output: capture/demo/frames + capture/demo-raw.mp4 (trimmed by ffmpeg later).
-// Usage: node record-demo.mjs
+// All interactions are TRUSTED CDP mouse events (needed for user activation
+// and real on-device calls); coordinates are CSS px in the emulated 1920x1080
+// viewport. Output: capture/demo/frames + capture/demo-raw.mp4.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -39,7 +40,6 @@ const evaluate = async (expr) =>
   (await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
 const log = (s) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}`);
 
-// Trusted click (real input events) — used sparingly; needs visible renderer.
 async function trustedClick(sel) {
   await send("Page.bringToFront").catch(() => {});
   const vis = await evaluate("document.visibilityState");
@@ -51,16 +51,8 @@ async function trustedClick(sel) {
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.x, y: box.y, button: "left", clickCount: 1 });
 }
-// Untrusted click — safe for everything except user-activation-gated APIs.
-const clickTestid = async (testid) => {
-  const ok = await evaluate(
-    `(()=>{const el=document.querySelector('[data-testid="${testid}"]');if(!el)return false;el.scrollIntoView({block:"center"});el.click();return true;})()`,
-  );
-  if (!ok) throw new Error("click failed: " + testid);
-};
-const clickMsg = async (id) => {
-  await evaluate(`(()=>{const el=document.querySelector('[data-msg-id="${id}"]');if(!el)throw new Error('no ${id}');el.scrollIntoView({block:"center"});el.click();})()`);
-};
+const clickTestid = (testid) => trustedClick(`[data-testid="${testid}"]`);
+const clickMsg = (id) => trustedClick(`[data-msg-id="${id}"]`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function waitFor(fn, timeoutMs, label) {
   const t0 = Date.now();
@@ -80,27 +72,32 @@ await evaluate("Promise.all(['postward-messages','postward-runs','postward-setti
 await send("Page.reload", { ignoreCache: false });
 await sleep(3500);
 
-// Warm up the on-device session OFF CAMERA so beat 2 shows the honest 5-17s.
+// Warm up the on-device session OFF CAMERA (hot session => beat 2 shows the
+// honest 5-17s instead of ~25s session setup). Must be a REAL on-device run:
+// trusted first click grants user activation for initializeDeviceModel.
 log("warm-up screening (off camera)");
 await clickTestid("btn-load-demo");
 await sleep(1200);
 await clickMsg("msg-06");
-await sleep(600);
+await sleep(800);
 await clickTestid("btn-screen");
 await waitFor(
   () => evaluate(`document.querySelector('[data-testid="badge-source"]')?.getAttribute("data-value")`),
   120000,
-  "warm-up screening",
+  "warm-up screening badge",
 );
-log("warm-up done — session hot");
+const warmBadge = await evaluate(`document.querySelector('[data-testid="badge-source"]')?.getAttribute("data-value")`);
+if (warmBadge !== "on_device") {
+  throw new Error(`warm-up did NOT run on device (badge=${warmBadge}) — aborting before recording`);
+}
+log(`warm-up done — badge=${warmBadge}, session hot`);
 
-// ONE trusted user activation for initializeDeviceModel (persists for the
-// document lifetime), then reload for a clean first-run recording.
-await trustedClick("[data-testid='empty-view'], [data-testid='msg-item'], body");
-await evaluate("Promise.all(['postward-messages','postward-runs','postward-settings'].map(n=>indexedDB.deleteDatabase(n)))");
+// Reload for a clean first-run recording; re-grant activation with a trusted
+// click right after the reload (activation does not survive a reload).
 await send("Page.reload", { ignoreCache: false });
 await sleep(3500);
-log("state cleared, activation done — starting capture");
+await trustedClick("[data-testid='paste-box']");
+log("activation granted — starting capture");
 
 // ---- CAPTURE ON ----
 await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
@@ -111,35 +108,38 @@ const repaint = setInterval(() => {
   send("Runtime.evaluate", { expression: `document.documentElement.style.setProperty('--rec-jitter', String(Math.random()))` }).catch(() => {});
 }, 250);
 
-// Beat 1 (0:00-0:20): empty state -> load demo six.
-await sleep(6000); // hold the empty state with the first-run banner
+// Beat 1 (0:00-0:20): empty state with first-run banner -> load demo six.
+await sleep(7000);
 mark("beat1: load demo six");
 await clickTestid("btn-load-demo");
 await sleep(9000);
 
-// Beat 2 (0:20-1:10): select msg-01, screen on device.
+// Beat 2 (0:20-1:10): select msg-01, screen on device (real 5-17s on camera).
 mark("beat2: select msg-01");
 await clickMsg("msg-01");
 await sleep(2500);
 mark("beat2: Screen message click");
 await clickTestid("btn-screen");
 await waitFor(
+  () => evaluate(`document.body.textContent.includes("Screening on device")`),
+  20000,
+  "beat2 screening state",
+);
+mark("beat2: screening in progress");
+await waitFor(
   () => evaluate(`document.querySelector('[data-testid="badge-source"]')?.getAttribute("data-value")`),
   120000,
-  "beat2 screening",
+  "beat2 badge",
 );
-mark("beat2: screening complete");
+const b2 = await evaluate(`document.querySelector('[data-testid="badge-source"]')?.getAttribute("data-value")`);
+if (b2 !== "on_device") throw new Error(`beat2 badge=${b2} — not a real on-device screening`);
+mark(`beat2: screening complete (badge=${b2})`);
 await sleep(9000);
 
-// Screen msg-02 too (needed for beat 5, off-narrative but visible).
+// Screen msg-02 too (needed for beat 5; keeps the demo honest — no cuts).
 await clickMsg("msg-02");
-await sleep(1500);
+await sleep(1200);
 await clickTestid("btn-screen");
-await waitFor(
-  () => evaluate(`((window.__x=1),document.querySelectorAll('[data-testid="badge-source"]').length>=1) && (document.querySelector('[data-testid="triage-chip"]')!==null) ? true : false`),
-  120000,
-  "msg-02 screening",
-).catch(() => {});
 await waitFor(
   () => evaluate(`(()=>{const rows=[...document.querySelectorAll('[data-testid="msg-item"]')];const r2=rows.find(x=>x.getAttribute('data-msg-id')==='msg-02');return r2 && !r2.textContent.includes('Not screened') && !r2.textContent.includes('Screening');})()`),
   120000,
@@ -147,7 +147,7 @@ await waitFor(
 );
 mark("msg-02 screened (for beat 5)");
 
-// Beat 3 (1:10-2:00): gate OFF, draft msg-04; then gate ON, screen + draft.
+// Beat 3: gate OFF, draft msg-04 (board shows instruction leaving).
 mark("beat3: gate off");
 await clickTestid("settings-btn");
 await sleep(1000);
@@ -156,7 +156,7 @@ await sleep(800);
 await evaluate(`(()=>{const c=document.querySelector('[data-testid="settings-drawer"] button[aria-label*="lose"], [data-testid="settings-drawer"] [data-testid="drawer-close"]');if(c)c.click();})()`);
 await sleep(800);
 await clickMsg("msg-04");
-await sleep(1800);
+await sleep(1500);
 mark("beat3: gate-off draft");
 await clickTestid("btn-draft");
 await sleep(1200);
@@ -169,6 +169,7 @@ await waitFor(
 mark("beat3: gate-off draft ready (instruction visible on board)");
 await sleep(9000);
 
+// Gate ON: re-screen (real on-device call), then draft on redacted text.
 mark("beat3: gate on");
 await clickTestid("settings-btn");
 await sleep(1000);
@@ -179,26 +180,34 @@ await sleep(800);
 mark("beat3: re-screen msg-04 with gate on");
 await clickTestid("btn-screen");
 await waitFor(
-  () => evaluate(`(()=>{const m=document.querySelector('[data-testid="board-raw"]');return m && m.textContent.length>0;})()`),
-  120000,
-  "gate-on screening",
+  () => evaluate(`(()=>{const t=document.body.textContent; return t.includes("Screening on device") || (document.querySelector('[data-testid="board-raw"]')?.textContent?.length ?? 0) > 0;})()`),
+  20000,
+  "gate-on screening start",
 );
-await sleep(2000);
+await waitFor(
+  () => evaluate(`(()=>{const el=document.querySelector('[data-msg-id="msg-04"]');return el && !el.textContent.includes("Screening") && !el.textContent.includes("Not screened") && (document.querySelector('[data-testid="board-raw"]')?.textContent?.length ?? 0) > 0;})()`),
+  120000,
+  "gate-on screening complete",
+);
+mark("beat3: gate-on screening complete");
+await sleep(2500);
 mark("beat3: gate-on draft");
 await clickTestid("btn-draft");
+await sleep(1500);
+await evaluate(`(()=>{const s=document.querySelector('[data-testid="confirm-send"]');if(s)s.click();})()`);
 await waitFor(
   () => evaluate(`document.querySelector('[data-testid="board-masked"]')?.textContent?.includes("[NOT_SENT]")`),
   60000,
-  "gate-on draft",
+  "gate-on draft [NOT_SENT]",
 );
 mark("beat3: gate-on draft ready ([NOT_SENT] on board)");
 await sleep(10000);
 
-// Beat 4 (2:00-2:15): hold on the departure board.
+// Beat 4: hold on the departure board (draft + diff fully visible).
 mark("beat4: departure board hold");
 await sleep(12000);
 
-// Beat 5 (2:15-2:40): offline queue on msg-02, back online.
+// Beat 5: offline queue on msg-02, back online.
 mark("beat5: offline");
 await send("Network.enable");
 await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
@@ -222,7 +231,7 @@ await waitFor(
 mark("beat5: back online, draft ready");
 await sleep(7000);
 
-// Beat 6 (2:40-2:45): closing hold on the board.
+// Beat 6: closing hold.
 mark("beat6: closing hold");
 await sleep(6000);
 
@@ -231,7 +240,6 @@ await send("Page.stopScreencast");
 writeFileSync(`${DIR}/timestamps.json`, JSON.stringify({ startedAt: captureT0, frames }, null, 1));
 log(`captured ${frames.length} frames`);
 
-// Assemble raw mp4 (trimmed to exactly 2:45 by concat durations).
 if (frames.length > 1) {
   const durTotal = frames[frames.length - 1].ts - frames[0].ts;
   const concat = frames.map((f, i) => {

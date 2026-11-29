@@ -208,33 +208,43 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 let deviceAvailability: DeviceModelStatus["availability"] = "unknown";
 let deviceProgress: number | null = null;
 let deviceInit: { promise: Promise<boolean>; cancel: () => void } | null = null;
-let probedOnce = false;
+let probePromise: Promise<DeviceModelStatus["availability"]> | null = null;
 
-function deviceStatus(): DeviceModelStatus {
-  // Probe the real availability once so the model card shows the truth
-  // (e.g. "available") without needing a user click first. availability()
-  // is a read-only call and needs no user activation.
-  if (deviceAvailability === "unknown" && !probedOnce) {
-    probedOnce = true;
+// One availability probe shared by everyone who needs the real value now
+// (screening must not treat "unknown" as unavailable — it just hasn't
+// probed yet; availability() needs no user activation).
+function probeAvailability(): Promise<DeviceModelStatus["availability"]> {
+  if (!probePromise) {
     const lm = getLanguageModel();
     if (!lm) {
       deviceAvailability = "unavailable";
+      probePromise = Promise.resolve("unavailable");
     } else {
-      void lm
+      probePromise = lm
         .availability()
         .then((a) => {
           deviceAvailability = a;
+          return a;
         })
         .catch(() => {
           deviceAvailability = "unavailable";
+          return "unavailable" as DeviceModelStatus["availability"];
         });
     }
   }
-  // No Prompt API at all -> the device model can never become available.
-  if (deviceAvailability === "unknown" && typeof getLanguageModel() === "undefined") {
-    return { availability: "unavailable", progress: null };
-  }
+  return probePromise;
+}
+
+function deviceStatus(): DeviceModelStatus {
+  // Kick off the one-time probe so the model card shows the truth without a
+  // user click; callers needing a decision right now await probeAvailability().
+  if (deviceAvailability === "unknown") void probeAvailability();
   return { availability: deviceAvailability, progress: deviceProgress };
+}
+
+async function deviceAvailabilityNow(): Promise<DeviceModelStatus["availability"]> {
+  if (deviceAvailability === "unknown") return probeAvailability();
+  return deviceAvailability;
 }
 
 // Registers the on-device download (once per model instance, on/after a user
@@ -323,6 +333,12 @@ export function buildMessageText(message: Pick<AppMessage, "from" | "subject" | 
 async function screenMessage(message: AppMessage): Promise<ScreeningRun> {
   const t0 = Date.now();
   const body = buildMessageText(message);
+  if (deviceAvailability === "unknown" && typeof getLanguageModel() === "undefined") {
+    deviceAvailability = "unavailable";
+  }
+  // Wait for the probe so a just-loaded page never falls back to limited
+  // screening merely because the boot probe hasn't resolved yet.
+  const availability = await deviceAvailabilityNow();
   const floor = floorSpansFromBody(body);
   const limitedRun = (): ScreeningRun =>
     buildScreeningRun({
@@ -341,7 +357,7 @@ async function screenMessage(message: AppMessage): Promise<ScreeningRun> {
       limited: true,
       durationMs: Date.now() - t0,
     });
-  if (deviceStatus().availability !== "available") return limitedRun();
+  if (availability !== "available") return limitedRun();
   try {
     const result = await screenModel().generateContent(SCREEN_USER_PROMPT + body);
     const parsed = parseModelJson(result.response.text()) as Record<string, unknown>;

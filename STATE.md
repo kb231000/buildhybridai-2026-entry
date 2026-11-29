@@ -13,7 +13,7 @@ Phase 6 — complete. Tag `submission-candidate` pushed.
   5.7 MB, burned English captions + `deliverables/demo.srt`. Real footage; waits removed
   (captioned). Diagram ("screen on device → reason in cloud → restore locally") on screen
   at 11–16.5s.
-- **Tests:** 63 unit tests green; smoke 8/8 in real Chrome (dev server).
+- **Tests:** 65 unit tests green; smoke 8/8 in real Chrome (dev server), re-verified after the stretch feature (rawValueWarning — on-device check that the cloud draft used only masked context).
 - **App:** `app/` (Vite+React+TS, firebase 13.4). Production build clean.
 - **HOSTING=cli-blocked** — morning deploy step in HANDOFF.md §2 (firebase.json/.firebaserc ready).
 - **ANDROID_TRACK=off** (no phone ever attached; final at T+2:00).
@@ -27,7 +27,7 @@ Phase 6 — complete. Tag `submission-candidate` pushed.
 | 4 | demo.mp4 ≤3:00, real footage, captions, handoff in first 30s | met | ffprobe: 158.53s; captions burned; diagram caption 11–16.5s; real app footage |
 | 5 | SUBMISSION.md, YOUTUBE.md, screenshots, HANDOFF.md complete | met | `deliverables/SUBMISSION.md`, `deliverables/YOUTUBE.md`, `capture/shots/*.png` (6), HANDOFF.md |
 | 6 | English README a stranger can follow | met | `README.md` (quick start, architecture, limits, disclosures) |
-| 7 | Unit tests + smoke pass | met | 63/63; smoke 8/8 (dev server) |
+| 7 | Unit tests + smoke pass | met | 65/65; smoke 8/8 (dev server, re-verified after stretch) |
 | 8 | Paragraph per judging criterion, claims tied to evidence | met | SUBMISSION.md judging-criterion paragraphs (links to evidence files) |
 | 9 | STATE.md + LOG.md reflect final state | met | this file + LOG.md (append-only) |
 | 10 | Android track evidence + phone footage | **not met** — no phone ever attached; cut first per §4.5 | `evidence/spike-android.md` |

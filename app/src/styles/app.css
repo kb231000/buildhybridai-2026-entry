@@ -682,6 +682,10 @@ button {
   flex-wrap: wrap;
   font-size: var(--fs-small);
   color: var(--ink-2);
+  /* counters take their own full-width line so the long honest label
+     ("approximate — Count Tokens unavailable in hybrid mode") never clips */
+  flex: 1 1 100%;
+  min-width: 0;
 }
 
 .pw-board-colshead {

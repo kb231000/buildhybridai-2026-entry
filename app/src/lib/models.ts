@@ -208,8 +208,28 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 let deviceAvailability: DeviceModelStatus["availability"] = "unknown";
 let deviceProgress: number | null = null;
 let deviceInit: { promise: Promise<boolean>; cancel: () => void } | null = null;
+let probedOnce = false;
 
 function deviceStatus(): DeviceModelStatus {
+  // Probe the real availability once so the model card shows the truth
+  // (e.g. "available") without needing a user click first. availability()
+  // is a read-only call and needs no user activation.
+  if (deviceAvailability === "unknown" && !probedOnce) {
+    probedOnce = true;
+    const lm = getLanguageModel();
+    if (!lm) {
+      deviceAvailability = "unavailable";
+    } else {
+      void lm
+        .availability()
+        .then((a) => {
+          deviceAvailability = a;
+        })
+        .catch(() => {
+          deviceAvailability = "unavailable";
+        });
+    }
+  }
   // No Prompt API at all -> the device model can never become available.
   if (deviceAvailability === "unknown" && typeof getLanguageModel() === "undefined") {
     return { availability: "unavailable", progress: null };

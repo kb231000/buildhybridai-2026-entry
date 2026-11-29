@@ -25,11 +25,26 @@ async function getMessageIndex(): Promise<string[]> {
   return (await get<string[]>("msg-index", messagesStore)) ?? [];
 }
 
+// msg-index is a read-modify-write structure; concurrent saves (demo load
+// adds six messages at once) race on it and last-writer-wins loses rows.
+// Serialize ALL index mutations through one promise chain.
+let indexChain: Promise<unknown> = Promise.resolve();
+function withIndexLock<T>(fn: () => Promise<T>): Promise<T> {
+  const run = indexChain.then(fn, fn);
+  indexChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
 export const store: PostwardStore = {
   async saveMessage(m: AppMessage): Promise<void> {
     await set(`msg:${m.id}`, m, messagesStore);
-    const ids = await getMessageIndex();
-    if (!ids.includes(m.id)) await set("msg-index", [...ids, m.id], messagesStore);
+    await withIndexLock(async () => {
+      const ids = await getMessageIndex();
+      if (!ids.includes(m.id)) await set("msg-index", [...ids, m.id], messagesStore);
+    });
   },
   async listMessages(): Promise<AppMessage[]> {
     const ids = await getMessageIndex();
@@ -38,7 +53,9 @@ export const store: PostwardStore = {
   },
   async deleteMessage(id: string): Promise<void> {
     await del(`msg:${id}`, messagesStore);
-    await set("msg-index", (await getMessageIndex()).filter((x) => x !== id), messagesStore);
+    await withIndexLock(async () => {
+      await set("msg-index", (await getMessageIndex()).filter((x) => x !== id), messagesStore);
+    });
   },
   async saveRun(r: ScreeningRun): Promise<void> {
     await set(`run:${r.id}`, r, runsStore);

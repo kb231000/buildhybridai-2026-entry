@@ -65,6 +65,11 @@ export function DraftPane(props: DraftPaneProps) {
               {props.error}
             </p>
           )}
+          {ready && draft.rawValueWarning && (
+            <p className="pw-draft-warn" role="status">
+              ⚠ {draft.rawValueWarning}
+            </p>
+          )}
           <div
             className="pw-draft-body"
             data-testid="draft-text"

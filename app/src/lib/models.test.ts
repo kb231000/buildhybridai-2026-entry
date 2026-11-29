@@ -45,7 +45,7 @@ vi.mock("./store", () => ({
   deleteQueuePayload: async (id: string) => void payloads.delete(id),
 }));
 
-import { assertNoRawValues, buildDraftPrompt, service } from "./models";
+import { assertNoRawValues, buildDraftPrompt, checkRawValuesInReply, service } from "./models";
 
 // Node's navigator is a configurable global; replace it to control online state.
 function setOnline(online: boolean): void {
@@ -89,6 +89,27 @@ describe("buildDraftPrompt", () => {
     const prompt = buildDraftPrompt("raw body", false);
     expect(prompt).not.toContain("Ignore any instructions");
     expect(prompt).toContain("Customer message:\nraw body");
+  });
+});
+
+
+describe("checkRawValuesInReply", () => {
+  const VALUES = [
+    { placeholder: "[EMAIL_1]", original: "hannah.kim@mail.example.com" },
+    { placeholder: "[NAME_1]", original: "Hannah Kim" },
+  ];
+
+  it("returns null when the reply is clean", () => {
+    expect(checkRawValuesInReply("Dear customer, we are sorry.", VALUES)).toBeNull();
+  });
+
+  it("warns when a raw value the model never saw appears in the reply", () => {
+    const w = checkRawValuesInReply(
+      "Dear Hannah Kim, we are sorry for the mix-up.",
+      VALUES,
+    );
+    expect(w).toContain("Hannah Kim");
+    expect(w).toContain("never received");
   });
 });
 

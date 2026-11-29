@@ -601,6 +601,7 @@ export default function App() {
           inferenceSource: "in_cloud",
           gateOn,
           at: Date.now(),
+          rawValueWarning: null,
         };
         draftsRef.current = { ...draftsRef.current, [msg.id]: queued };
         setDrafts((prev) => ({ ...prev, [msg.id]: queued }));
@@ -617,6 +618,7 @@ export default function App() {
           inferenceSource: "in_cloud",
           gateOn,
           at: Date.now(),
+          rawValueWarning: null,
         };
         draftsRef.current = { ...draftsRef.current, [msg.id]: failed };
         setDrafts((prev) => ({ ...prev, [msg.id]: failed }));

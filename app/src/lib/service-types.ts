@@ -46,13 +46,17 @@ export type DraftStatus = "drafting" | "ready" | "queued_offline" | "error";
 export interface Draft {
   id: string;
   messageId: string;
-  runId: string;
+  runId: string | null; // null for gate-off drafts (no screening run)
   maskedReply: string;
-  restoredReply: string | null;
+  restoredReply: string | null; // filled locally on copy/restore
   status: DraftStatus;
   inferenceSource: InferenceSource;
   gateOn: boolean;
   at: number;
+  // Stretch check: if the reply mentions a raw value that was never sent,
+  // the model can only have hallucinated it — surfaced so the user checks
+  // before trusting the draft. Null = clean.
+  rawValueWarning: string | null;
 }
 
 export interface DepartureRecord {

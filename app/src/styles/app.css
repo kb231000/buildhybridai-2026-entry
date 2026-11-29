@@ -872,6 +872,15 @@ button {
   font-weight: 600;
 }
 
+.pw-draft-warn {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--r-md);
+  background: var(--warn-tint);
+  color: var(--warn-ink);
+  font-size: var(--fs-small);
+}
 .pw-draft-error {
   display: flex;
   flex-direction: column;

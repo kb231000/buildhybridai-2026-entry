@@ -88,6 +88,21 @@ export function assertNoRawValues(
   }
 }
 
+// Stretch check: the reply was drafted from masked text, so it should never
+// mention a raw value — if it does, the model hallucinated it. Returns a
+// short warning string, or null when clean.
+export function checkRawValuesInReply(
+  reply: string,
+  values: ReadonlyArray<{ placeholder: string; original: string }>,
+): string | null {
+  for (const v of values) {
+    if (v.original && reply.includes(v.original)) {
+      return `The draft mentions "${v.original}" — the model never received it (${v.placeholder} was sent instead). Check before trusting this draft.`;
+    }
+  }
+  return null;
+}
+
 // ---- Model instances (lazy, one per routing-table row) ----
 
 type AI = ReturnType<typeof getAI>;
@@ -428,6 +443,7 @@ async function draftReply(params: {
       inferenceSource: "in_cloud",
       gateOn,
       at: Date.now(),
+      rawValueWarning: null,
     };
     await saveQueuePayload(draft.id, { messageId, runId, gateOn, maskedText, values });
     await store.saveDraft(draft);
@@ -440,16 +456,20 @@ async function draftReply(params: {
   const result = await draftModel().generateContent(prompt);
   const parsed = parseModelJson(result.response.text()) as { reply?: unknown };
   if (typeof parsed?.reply !== "string") throw new Error("Model returned no reply");
+  const maskedReply = parsed.reply;
   return {
     id: newId("draft"),
     messageId,
     runId,
-    maskedReply: parsed.reply,
+    maskedReply,
     restoredReply: null, // the UI restores real values on copy/preview
     status: "ready",
     inferenceSource: result.response.inferenceSource ?? "in_cloud",
     gateOn,
     at: Date.now(),
+    // The reply was drafted from masked text; a raw value here can only be
+    // hallucinated. Surface it instead of silently trusting the draft.
+    rawValueWarning: checkRawValuesInReply(maskedReply, values),
   };
 }
 
@@ -489,6 +509,7 @@ async function processQueue(): Promise<void> {
           status: "ready",
           inferenceSource: result.response.inferenceSource ?? "in_cloud",
           at: Date.now(),
+          rawValueWarning: checkRawValuesInReply(parsed.reply, payload.values),
         });
         await deleteQueuePayload(d.id);
       } catch {

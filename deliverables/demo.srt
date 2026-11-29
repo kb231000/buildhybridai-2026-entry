@@ -8,8 +8,8 @@ Support mail carries customer PII — and sometimes instructions
 written to hijack an AI assistant.
 
 3
-00:00:11,000 --> 00:00:15,000
-Screen on device. Reason in cloud. Restore real values locally.
+00:00:11,000 --> 00:00:16,500
+The mechanism: ① SCREEN on device (Gemini Nano)  →  ② REASON in cloud (masked text only)  →  ③ RESTORE real values locally.
 
 4
 00:00:15,500 --> 00:00:20,500

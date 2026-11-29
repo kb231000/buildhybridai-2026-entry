@@ -53,6 +53,10 @@ for a, b, text in CAPS:
 open(SRT, "w", encoding="utf-8").write("\n".join(lines))
 print("wrote", SRT)
 
+# the burn reads the capture-local copy — sync it
+import shutil
+shutil.copy(SRT, "C:/files/fire/capture/demo.srt")
+
 # Burn captions (bottom, boxed for legibility over the light UI).
 # Use a relative SRT path (same directory as cwd) — Windows drive-colon paths
 # need brittle escaping inside the filter graph.

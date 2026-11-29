@@ -45,7 +45,7 @@ async function trustedClick(sel) {
   const vis = await evaluate("document.visibilityState");
   if (vis !== "visible") throw new Error("renderer not visible: " + vis);
   const box = await evaluate(
-    `(()=>{const el=document.querySelector('${sel}');if(!el)return null;el.scrollIntoView({block:"center"});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`,
+    `(()=>{const el=document.querySelector(${JSON.stringify(sel)});if(!el)return null;el.scrollIntoView({block:"center"});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`,
   );
   if (!box) throw new Error("no element " + sel);
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.x, y: box.y, button: "left", clickCount: 1 });

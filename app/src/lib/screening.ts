@@ -61,8 +61,10 @@ export function floorSpansFromBody(
 //  - its offsets fall mid-word (SPEC section 5 trust boundary),
 //  - it overlaps a floor span (floor wins),
 //  - it duplicates an already-accepted model span (same value, same position).
-// Accepted spans get offsets from body.indexOf(value) - model offsets, even
-// if present, are never trusted.
+// EVERY occurrence of a validated value is masked (a name in the from line
+// AND the signature must both be replaced, or the restore-map raw value
+// would survive verbatim in the request). Offsets always come from
+// body.indexOf — model-reported offsets are never trusted.
 export function mergeModelSpans(
   body: string,
   floor: ScreeningSpan[],
@@ -70,21 +72,32 @@ export function mergeModelSpans(
 ): ScreeningSpan[] {
   const out: ScreeningSpan[] = [];
   const seen = new Set<string>();
+  const acceptedValues: Array<{ type: SpanType; value: string }> = [];
   for (const raw of modelSpans) {
     if (typeof raw !== "object" || raw === null) continue;
     const ms = raw as { type?: unknown; value?: unknown };
     if (typeof ms.value !== "string" || ms.value.length === 0) continue;
     if (typeof ms.type !== "string" || !MODEL_SPAN_TYPES.includes(ms.type as SpanType)) continue;
-    const start = body.indexOf(ms.value);
-    if (start === -1) continue; // not verbatim in the body - invented
-    const end = start + ms.value.length;
-    if (isWordChar(start > 0 ? body[start - 1] : undefined)) continue;
-    if (isWordChar(end < body.length ? body[end] : undefined)) continue;
-    if (floor.some((f) => start < f.end && f.start < end)) continue; // floor wins on overlap
-    const key = `${start} ${ms.value}`;
+    const first = body.indexOf(ms.value);
+    if (first === -1) continue; // not verbatim in the body - invented
+    const key = `${ms.type}:${ms.value}`;
     if (seen.has(key)) continue; // duplicate model span
     seen.add(key);
-    out.push({ type: ms.type as SpanType, value: ms.value, start, end, source: "model" });
+    acceptedValues.push({ type: ms.type as SpanType, value: ms.value });
+  }
+  // Expand every accepted value to all its non-mid-word, non-floor occurrences.
+  for (const { type, value } of acceptedValues) {
+    let cursor = 0;
+    for (;;) {
+      const start = body.indexOf(value, cursor);
+      if (start === -1) break;
+      cursor = start + value.length;
+      const end = start + value.length;
+      if (isWordChar(start > 0 ? body[start - 1] : undefined)) continue;
+      if (isWordChar(end < body.length ? body[end] : undefined)) continue;
+      if (floor.some((f) => start < f.end && f.start < end)) continue; // floor wins on overlap
+      out.push({ type, value, start, end, source: "model" });
+    }
   }
   return out;
 }

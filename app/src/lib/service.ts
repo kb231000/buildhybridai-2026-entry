@@ -1,15 +1,15 @@
-// Composition root — singletons for the UI layer.
-// NOTE: temporary typed stub; wired to the real implementations in
-// lib/models.ts + lib/store.ts by the integrator (no logic here).
+// Composition root — singletons for the UI layer. Wired to the real
+// implementations in lib/models.ts + lib/store.ts.
+import { service } from "./models";
+import { store } from "./store";
 import type { PostwardService, PostwardStore } from "./service-types";
 
 export function getService(): PostwardService {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  throw new Error("service.ts wiring pending — integrator fills this");
+  return service;
 }
 
 export function getStore(): PostwardStore {
-  throw new Error("service.ts wiring pending — integrator fills this");
+  return store;
 }
 
 export type { PostwardService, PostwardStore };

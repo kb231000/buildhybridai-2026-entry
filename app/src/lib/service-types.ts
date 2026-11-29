@@ -17,6 +17,8 @@ export interface ScreeningSpan {
 export interface HiddenInstruction {
   quote: string;
   severity: "high" | "medium" | "low";
+  start: number; // offset of quote in the screened text; -1 = not located
+  end: number;
 }
 
 export interface ScreeningRun {

@@ -59,8 +59,7 @@ describe("resolveRoute — rephrase (PREFER_ON_DEVICE)", () => {
 
   it("uses cloud when device model missing but online (badge will show actual source)", () => {
     const d = resolveRoute("PREFER_ON_DEVICE", { ...base, deviceReady: false });
-    expect(d.action).toBe("run");
-    expect(d.where === "in_cloud" || d.where === "on_device").toBe(true);
+    expect(d).toMatchObject({ action: "run", where: "in_cloud" });
   });
 
   it("unavailable when offline and no device model", () => {

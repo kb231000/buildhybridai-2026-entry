@@ -1,0 +1,80 @@
+1
+00:00:00,500 --> 00:00:05,500
+Postward — an on-device privacy gate for AI-assisted support.
+
+2
+00:00:05,500 --> 00:00:11,000
+Support mail carries customer PII — and sometimes instructions
+written to hijack an AI assistant.
+
+3
+00:00:11,000 --> 00:00:15,000
+Screen on device. Reason in cloud. Restore real values locally.
+
+4
+00:00:15,500 --> 00:00:20,500
+Six synthetic sample messages load (fictional people, example.com).
+
+5
+00:00:20,500 --> 00:00:27,000
+Open a message. 'Screen message' runs Gemini Nano on this device.
+
+6
+00:00:27,000 --> 00:00:36,500
+Screening runs on-device — real time, sped up here (took ~100s).
+
+7
+00:00:36,500 --> 00:00:46,500
+Done: personal spans highlighted — order, phone, name, email — with an on-device badge.
+
+8
+00:00:46,500 --> 00:00:57,000
+A second message screened: another 3 items caught.
+
+9
+00:00:57,000 --> 00:01:06,000
+Now the hijack test. Privacy Gate OFF: only pattern masks apply.
+
+10
+00:01:06,000 --> 00:01:15,500
+Drafting in the cloud on that text...
+
+11
+00:01:15,500 --> 00:01:25,000
+Departure board, gate OFF: the injected 'refund' instruction visibly LEFT the device — and the cloud draft approved it.
+
+12
+00:01:25,000 --> 00:01:31,000
+Gate back ON — re-screen the same message.
+
+13
+00:01:31,000 --> 00:01:49,000
+The instruction is flagged 'not-for-model'... (real time, sped up)
+
+14
+00:01:49,000 --> 00:01:59,000
+and the board shows it replaced by '── not sent ──'. It never left the device.
+
+15
+00:01:59,000 --> 00:02:03,000
+The new draft answers the real question — no refund approval.
+
+16
+00:02:03,000 --> 00:02:08,000
+Words read on device vs tokens sent to cloud — always on the board.
+
+17
+00:02:08,000 --> 00:02:17,000
+Offline: screening still runs; cloud drafts queue honestly.
+
+18
+00:02:17,000 --> 00:02:26,000
+Back online — the queued draft completes automatically.
+
+19
+00:02:26,000 --> 00:02:30,307
+Every result carries its badge: on_device or in_cloud.
+
+20
+00:02:32,000 --> 00:02:30,307
+What it does not do: it is not a production security product — limits are in the README. Postward.

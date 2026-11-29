@@ -52,5 +52,18 @@ await click("#probe-cloud");
 await new Promise((r) => setTimeout(r, 20000));
 const onlineResult = await evaluate("JSON.stringify((window.__PROBE_RESULT__||{}).cloud||'pending')");
 console.log("ONLINE cloud probe:", onlineResult);
+
+// Optional: on-device probe while offline (run after model downloaded).
+const avail = await evaluate("String(LanguageModel.availability())");
+console.log("availability:", avail);
+if (avail === "available") {
+  console.log("--- offline on-device probe ---");
+  await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await click("#probe-device");
+  await new Promise((r) => setTimeout(r, 30000));
+  const deviceOffline = await evaluate("JSON.stringify((window.__PROBE_RESULT__||{}).device||'pending')");
+  console.log("OFFLINE on-device probe:", deviceOffline);
+  await send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+}
 ws.close();
 process.exit(0);

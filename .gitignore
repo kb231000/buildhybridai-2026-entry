@@ -1,0 +1,30 @@
+# Secrets and local config
+.env.local
+.env
+.secrets/
+APP_CHECK_DEBUG_TOKEN*
+
+# Chrome profile with downloaded on-device model
+.chrome-profile/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.firebase/
+
+# Android build artifacts
+*.apk
+.gradle/
+local.properties
+android/app/.cxx/
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Scratch and capture
+tmp/
+capture/
+*.webm
+!capture/*.webm

@@ -34,7 +34,8 @@ for (;;) {
   const mins = ((Date.now() - t0) / 60000).toFixed(1);
   console.log(`[${mins}min] availability=${avail}`);
   if (avail === "available") {
-    // trusted click for user activation
+    // activate tab + trusted click for user activation
+    await send("Page.bringToFront").catch(() => {});
     const box = (await send("Runtime.evaluate", {
       expression:
         "(()=>{const el=document.querySelector('#probe-device');const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",

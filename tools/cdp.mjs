@@ -97,6 +97,8 @@ if (cmd === "targets") {
 } else if (cmd === "click") {
   const target = await findTarget(arg1);
   const c = await connect(target.webSocketDebuggerUrl);
+  await c.send("Page.enable").catch(() => {});
+  await c.send("Page.bringToFront").catch(() => {});
   const vis = await c.send("Runtime.evaluate", {
     expression: "document.visibilityState",
     returnByValue: true,

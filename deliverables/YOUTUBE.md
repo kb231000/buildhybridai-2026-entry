@@ -30,9 +30,7 @@ Chapters:
 2:40 What Postward does not do (honest limits)
 
 ## Tags
-Firebase, Firebase AI Logic, Gemini Nano, hybrid inference, on-device AI, privacy,
-customer support, Chrome built-in AI, Prompt API, hackathon, BuildHybridAI, Gemini,
-App Check, webapp
+#Firebase #FirebaseAILogic #GeminiNano #HybridInference #OnDeviceAI #Privacy #CustomerSupport #ChromeBuiltInAI #PromptAPI #Hackathon #BuildHybridAI #Gemini #AppCheck #Webapp
 
 ## Visibility
 Public

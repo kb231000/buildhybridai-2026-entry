@@ -115,6 +115,24 @@ two commands plus a `.env.local`.)*
 6. Offline test: devtools → Network → Offline → "Draft reply" → the draft queues with
    an honest chip → back online → it auto-completes with the cloud badge.
 
+## Main technology requirement (Devpost field: "Explain how your project meets the main technology requirement.")
+
+**The main requirement — that the app's AI inference runs through Firebase AI Logic with both on-device and cloud inference actually working — is met at runtime, not just in the README:**
+
+**Imported and actually called.** `app/src/lib/models.ts` imports `firebase/ai` (JS SDK 13.4) and calls `getAI(app, { backend: new GoogleAIBackend() })` and `getGenerativeModel(...)` at startup. Every AI feature in the app goes through these instances — no model API is ever called directly.
+
+**Hybrid by design — one model instance per routing row:**
+
+- **Screening + triage — `InferenceMode.ONLY_ON_DEVICE`**: Gemini Nano (via Chrome's Prompt API) screens every message for personal-data spans and hidden instructions. On-device structured output uses `onDeviceParams.promptOptions.responseConstraint`. Measured on this machine: screening 5–80s per message, short on-device replies 0.5–0.8s.
+- **Draft reply — `InferenceMode.ONLY_IN_CLOUD`**: cloud Gemini `gemini-3.5-flash-lite` (free tier, no billing) drafts the reply on **masked text only**, configured with `generationConfig.responseSchema`.
+- **Rephrase — `InferenceMode.PREFER_ON_DEVICE`**: on-device first with automatic cloud fallback.
+
+**Hybrid lifecycle done properly**: `initializeDeviceModel()` is called on the first user click with the SDK's real download-progress callback driving the UI; sessions are kept warm; every response's `inferenceSource` (`on_device` / `in_cloud`) is read and shown as a badge in the UI — the video shows both badges.
+
+**App Check enforced**: the AI Logic workflow enforces App Check; the app initializes App Check with the debug provider, which the contest explicitly accepts for submissions (disclosed in the README).
+
+**The video demonstrates both halves working for real**: real on-device screening with highlights, real cloud drafting, the `on_device`/`in_cloud` badges, and the departure board showing exactly what left the device. Measurement logs back every number (`evidence/` in the repo).
+
 ## Video URL
 *(uploaded separately — Public on YouTube; see deliverables/YOUTUBE.md)*
 

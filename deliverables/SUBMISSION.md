@@ -96,42 +96,26 @@ https://github.com/kb231000/buildhybridai-2026-entry
 see HANDOFF.md "HOSTING=cli-blocked". Run locally with the Quick start in the README —
 two commands plus a `.env.local`.)*
 
-## Testing instructions
-1. Desktop Chrome 139+ (tested on Chrome 158). Other browsers: the app states
-   on-device AI is unavailable and keeps working with pattern masking + cloud.
-2. `npm install` in `app/`, create `.env.local` from `.env.example` with your Firebase
-   web config + a registered App Check debug token (README "Quick start" has the exact
-   console steps), then `npm run dev`.
-3. First click starts the **one-time** on-device model download (~2–4 GB, minutes);
-   real progress is shown. Until it finishes, screening runs with pattern masking only
-   and the app says so.
-4. Click "Load demo six (synthetic)" — all data is synthetic (example.com domains,
-   XX- order numbers). Open a message → "Screen message" → highlights + on-device
-   badge (typically 5–17 s). "Draft reply" → cloud badge in ~4–8 s. "Copy" puts the
-   real values back (tokens never reach the clipboard).
-5. Try the Privacy Gate: Settings → toggle off → "Draft reply" → the departure board's
-   MASKED column shows the planted instruction leaving the device ("raw sent"). Toggle
-   back on → "Screen message" → the instruction becomes `[NOT_SENT]` before any draft.
-6. Offline test: devtools → Network → Offline → "Draft reply" → the draft queues with
-   an honest chip → back online → it auto-completes with the cloud badge.
+## Testing instructions (Devpost field: "Testing instructions or credentials the judges need, if any.")
 
-## Main technology requirement (Devpost field: "Explain how your project meets the main technology requirement.")
+**No credentials or sign-in needed.** Postward is accountless (no Firebase Auth, no Firestore) and every message in it is synthetic — fictional people, reserved example.com domains, clearly fictional order numbers (`XX-…`).
 
-**The main requirement — that the app's AI inference runs through Firebase AI Logic with both on-device and cloud inference actually working — is met at runtime, not just in the README:**
+**Option A — hosted app (fastest):**
 
-**Imported and actually called.** `app/src/lib/models.ts` imports `firebase/ai` (JS SDK 13.4) and calls `getAI(app, { backend: new GoogleAIBackend() })` and `getGenerativeModel(...)` at startup. Every AI feature in the app goes through these instances — no model API is ever called directly.
+1. Open the hosted URL in **desktop Chrome 139+** (tested on Chrome 158).
+2. Click **"Load demo six (synthetic)"** → open a message → **"Screen message"** → **"Draft reply"** → **"Copy"**.
 
-**Hybrid by design — one model instance per routing row:**
+**Option B — run locally (~10 minutes of setup):**
 
-- **Screening + triage — `InferenceMode.ONLY_ON_DEVICE`**: Gemini Nano (via Chrome's Prompt API) screens every message for personal-data spans and hidden instructions. On-device structured output uses `onDeviceParams.promptOptions.responseConstraint`. Measured on this machine: screening 5–80s per message, short on-device replies 0.5–0.8s.
-- **Draft reply — `InferenceMode.ONLY_IN_CLOUD`**: cloud Gemini `gemini-3.5-flash-lite` (free tier, no billing) drafts the reply on **masked text only**, configured with `generationConfig.responseSchema`.
-- **Rephrase — `InferenceMode.PREFER_ON_DEVICE`**: on-device first with automatic cloud fallback.
+1. Desktop Chrome 139+ is required for on-device AI. On other browsers the app says so honestly and keeps working with pattern masking + cloud.
+2. `git clone https://github.com/kb231000/buildhybridai-2026-entry.git` → `cd buildhybridai-2026-entry/app` → `npm install`
+3. Create a free Firebase project (no billing): console.firebase.google.com → add a **Web app** → copy its config. Then in the console: **AI Services → AI Logic → Get started → Gemini Developer API** (this enforces App Check automatically), and **Security → App Check → Apps tab → your web app → Manage debug tokens → create a token**.
+4. `cp ../.env.example .env.local` and fill in `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_MESSAGING_SENDER_ID`, and `APP_CHECK_DEBUG_TOKEN` (the token you created in step 3).
+5. `npm run dev` → open http://localhost:5173 in desktop Chrome.
+6. **First click anywhere** starts the one-time Gemini Nano download (~2–4 GB; Chrome needs ~22 GB free disk; measured ~25–30 min on a 100 Mbps line). The app shows real progress, and until it finishes everything still works with pattern masking + cloud (with an explicit "screening is limited" badge).
+7. Suggested 3-minute tour: **"Load demo six"** → open *"Order arrived damaged"* → **"Screen message"** (highlights + `on_device` badge) → **"Draft reply"** (`in_cloud` badge) → **"Copy"** (real values restored on your clipboard, never the `[TOKEN]`s). Then the privacy story: **Settings → Privacy Gate off** → open *"Wrong size received"* → **"Draft reply"** → Send → the departure board shows the injected instruction visibly **left** the device; toggle the gate **on** → **"Screen message"** → the instruction becomes `── not sent ──`. Finally: DevTools → Network → **Offline** → **"Draft reply"** (queues honestly) → back **Online** (auto-completes).
 
-**Hybrid lifecycle done properly**: `initializeDeviceModel()` is called on the first user click with the SDK's real download-progress callback driving the UI; sessions are kept warm; every response's `inferenceSource` (`on_device` / `in_cloud`) is read and shown as a badge in the UI — the video shows both badges.
-
-**App Check enforced**: the AI Logic workflow enforces App Check; the app initializes App Check with the debug provider, which the contest explicitly accepts for submissions (disclosed in the README).
-
-**The video demonstrates both halves working for real**: real on-device screening with highlights, real cloud drafting, the `on_device`/`in_cloud` badges, and the departure board showing exactly what left the device. Measurement logs back every number (`evidence/` in the repo).
+If anything blocks you from running it, the 2:38 video demonstrates this entire flow — every result in it is a real Firebase AI Logic call, nothing staged.
 
 ## Video URL
 *(uploaded separately — Public on YouTube; see deliverables/YOUTUBE.md)*

@@ -38,4 +38,4 @@ App Check, webapp
 Public
 
 ## Language
-English (spoken narration none; burned-in English captions on every screen)
+English (spoken narration by Deepgram Aura TTS; burned-in English captions on every screen)

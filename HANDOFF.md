@@ -6,12 +6,14 @@ critical path. **The deadline is 2:00 PM PST on 30 Nov 2026 = 03:30 IST on 1 Dec
 no commits after it.**
 
 ## 0. Watch the video first (2 min)
-- `deliverables/demo.mp4` — 2:38, 1920×1080, burned English captions
-  (`deliverables/demo.srt` is the sidecar). Real footage of the real app; the only
-  editing is wait-time removal (captioned as "sped up"). If anything looks wrong,
-  STOP and regenerate: `node tools/record-demo.mjs` (with the dedicated Chrome on
-  :9222 and `npm run dev` in `app/` running), then `python -I tools/assemble-demo2.py`
-  and `python -I tools/make-captions.py`.
+- `deliverables/demo.mp4` — 2:38, 1920×1080, burned English captions + spoken
+  narration (Deepgram Aura TTS; `deliverables/demo.srt` is the caption sidecar).
+  Real footage of the real app; the only editing is wait-time removal (captioned as
+  "sped up"). If anything looks wrong, STOP and regenerate:
+  `node tools/record-demo.mjs` (dedicated Chrome on :9222 + `npm run dev` in `app/`),
+  then `python -I tools/assemble-demo2.py`, `python -I tools/make-captions.py`,
+  and `node tools/make-narration.mjs` (needs DEEPGRAM_API_KEY in `.env.local` —
+  the silent cut is backed up at `capture/demo-silent.mp4`).
 
 ## 1. Upload to YouTube (do this FIRST — processing can take hours)
 - Upload `deliverables/demo.mp4` as **Public**.
